@@ -5,20 +5,21 @@
 //    So finishing or cancelling an animation early can never leave the stage in a wrong state.
 //  • Every animation started here is tracked. Before a new step renders, the app calls settle(), which
 //    jumps all running animations to their end — rapid Next clicks never queue up or overlap.
-//  • Reduced motion (OS setting or the in-app toggle): everything is shown instantly — including a
+//  • Reduced motion (the OS prefers-reduced-motion setting): everything is shown instantly — including a
 //    visual's entrance. No fades, no delays, so a step is in its final state on the first frame.
+//    Animations are on by default; there is no in-app toggle.
 
 const running = new Set();
 let speed = 1;
-const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
-let userPref = 'auto'; // 'auto' (follow the OS) | 'reduce' (manual toggle in the top bar)
-
-/** Manual preference from the in-app toggle. Combined with the OS setting: either one can turn motion down. */
-export function setMotionPreference(p) { userPref = p === 'reduce' ? 'reduce' : 'auto'; if (userPref === 'reduce') settle(); }
-export const motionPreference = () => userPref;
-/** True when the OS asks for reduced motion OR the user switched it on in the app. */
-export const reduced = () => userPref === 'reduce' || !!(mq && mq.matches);
+/** True when the OS asks for reduced motion. Read on every call, so a change in system settings applies at once. */
+export const reduced = () => {
+  try { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+};
+// Switching the OS setting on mid-animation finishes whatever is running.
+try {
+  if (typeof matchMedia === 'function') matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', (e) => { if (e.matches) settle(); });
+} catch { /* no matchMedia */ }
 
 /** Playback speed multiplier (the player's 0.5×…4×) — faster playback means shorter animations. */
 export function setSpeed(x) {

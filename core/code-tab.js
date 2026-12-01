@@ -1,8 +1,14 @@
 import { h } from './dom.js';
 import { ICON } from './icons.js';
-import { LANGS, entriesFor, sourceUrl, looksLikeCommand } from './code-manifest.js';
+import { LANGS as ALL_LANGS, entriesFor, sourceUrl } from './code-manifest.js';
+
+// The tab shows the two programs that run in the browser: Python 3 and C++17. The optional "library" variants in
+// code/ (AES via `cryptography`, SHA-256 via `hashlib`) stay in the repo and in code/verify.sh, but `cryptography`
+// is not in the self-hosted Pyodide, so they are not offered here.
+export const TAB_LANGS = ALL_LANGS.filter((l) => !l.optional);
+const LANGS = TAB_LANGS;
 import { copyText } from './clipboard.js';
-import { parseArgs, runCode } from './code-runner.js';
+import { runCode } from './code-runner.js';
 
 // Code tab: Python 3 / C++17 programs for the method, listed in code/manifest.json (schema: docs/code-manifest.md).
 // All async work is tied to the view's Scope: leaving the page aborts the fetches and late results are ignored.
@@ -49,10 +55,10 @@ function statusLabel(lang, status) {
   return 'Running…';
 }
 
-function cppNote() {
-  return h('p', { class: 'muted small runner-note' },
-    'The C++ compiler (Clang 21, about 26 MB) is downloaded from jsDelivr the first time you press Run, then cached. Compilation stays in your browser — the source is not sent to a server. The first compile can take several seconds.');
-}
+// One short line about the first Run: both runtimes are downloaded only then.
+const firstRunNote = (lang) => (lang === 'cpp'
+  ? 'Runs in your browser. The first Run downloads the C++ compiler (about 26 MB), then it is cached.'
+  : 'Runs in your browser. The first Run loads Python (about 12 MB), then it is cached.');
 
 export function renderCodeTab(method, { scope, prefs }) {
   const root = h('div', { class: 'code-doc', 'aria-busy': 'true' }, h('p', { class: 'muted' }, 'Loading code…'));
@@ -96,27 +102,18 @@ export function renderCodeTab(method, { scope, prefs }) {
       fetch(url, { signal: scope.signal, cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null).then(scope.guard((src) => {
         if (my !== gen) return; // a newer language pick won
         if (src == null) { fail(); return; }
-        if (buffers[lang.id] == null) buffers[lang.id] = { code: src, args: '', stdin: '' };
+        if (buffers[lang.id] == null) buffers[lang.id] = { code: src };
         const buf = buffers[lang.id];
         const [copyBtn, copyStatus] = copyButton(scope, () => editor.value, 'Copy code', `Copy ${e.file.split('/').pop()}`);
-        const cmdRow = (c) => { const [b, st] = copyButton(scope, () => c, 'Copy', `Copy command: ${c}`); return h('li', { class: 'cmd' }, h('code', {}, c), b, st); };
-        const sec = (title, ...kids) => h('section', { class: 'code-sec' }, h('h3', {}, title), ...kids);
         const editor = h('textarea', {
           class: 'code-editor mono', spellcheck: 'false', wrap: 'off', 'aria-label': `${lang.label} source code`,
           oninput: () => { buf.code = editor.value; },
         });
         editor.value = buf.code;
-        const args = h('input', { type: 'text', class: 'runner-args mono', spellcheck: 'false', autocomplete: 'off',
-          'aria-label': 'Program arguments', placeholder: 'Program arguments (leave empty for the sample defaults)',
-          value: buf.args, oninput: () => { buf.args = args.value; } });
-        const stdin = h('textarea', { class: 'runner-stdin mono', rows: 2, spellcheck: 'false', wrap: 'off',
-          'aria-label': 'Standard input', placeholder: 'Standard input (optional)',
-          oninput: () => { buf.stdin = stdin.value; } });
-        stdin.value = buf.stdin;
-        const out = h('pre', { class: 'runner-output mono', tabindex: '0', 'aria-label': 'Program output' }, 'Press Run to execute this program in your browser.');
+        const out = h('pre', { class: 'runner-output mono', tabindex: '0', 'aria-label': 'Program output' }, 'Press Run to see the output.');
         const runLabel = h('span', {}, 'Run');
         const runStatus = h('span', { class: 'runner-status', role: 'status', 'aria-live': 'polite' });
-        const runBtn = h('button', { type: 'button', class: 'btn btn-primary btn-run-code' }, runLabel);
+        const runBtn = h('button', { type: 'button', class: 'btn btn-primary btn-run-code', html: ICON.play }, runLabel);
         let running = false;
         runBtn.addEventListener('click', async () => {
           if (running || !scope.alive) return;
@@ -136,10 +133,9 @@ export function renderCodeTab(method, { scope, prefs }) {
               else out.append(c.text);
             }
           };
+          // The programs run with their built-in sample input (the same values as the Try it tab's defaults).
           const result = await runCode(lang.id === 'cpp' ? 'cpp' : 'python', {
             code: editor.value,
-            args: parseArgs(args.value),
-            stdin: stdin.value,
             signal: scope.signal,
             onOutput: (stream, text) => { if (scope.alive && my === gen) append(stream, text); },
             onStatus: (status) => { if (scope.alive) runStatus.textContent = statusLabel(lang.id, status); },
@@ -161,31 +157,17 @@ export function renderCodeTab(method, { scope, prefs }) {
             if (!chunks.length) out.append('(no output)');
           }
         });
-        const resetBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => {
-          buf.code = src; buf.args = ''; buf.stdin = '';
-          editor.value = src; args.value = ''; stdin.value = '';
-        } }, 'Reset to original');
+        const resetBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => { buf.code = src; editor.value = src; } }, 'Reset');
+        resetBtn.title = 'Undo your edits';
         body.replaceChildren(
           h('div', { class: 'code-file' },
-            h('div', { class: 'code-file-head' }, h('span', { class: 'code-filename mono' }, e.file.split('/').pop()), h('span', { class: 'muted small' }, lang.label), h('span', { class: 'spacer' }), resetBtn, copyBtn),
+            h('div', { class: 'code-file-head' }, h('span', { class: 'code-filename mono' }, e.file.split('/').pop()), h('span', { class: 'spacer' }), resetBtn, copyBtn),
             copyStatus,
             editor),
           h('div', { class: 'code-runner' },
-            h('div', { class: 'runner-head' }, h('h3', {}, 'Run in the browser'), runBtn, runStatus),
-            lang.id === 'cpp' ? cppNote() : h('p', { class: 'muted small runner-note' }, 'Python runs in your browser (Pyodide is loaded the first time you press Run).'),
-            h('label', { class: 'runner-field' }, h('span', { class: 'runner-label' }, 'Arguments'), args),
-            h('label', { class: 'runner-field' }, h('span', { class: 'runner-label' }, 'stdin'), stdin),
-            h('div', { class: 'runner-out-wrap' }, h('span', { class: 'runner-label' }, 'Output'), out)),
-          h('div', { class: 'code-meta' },
-            sec('Dependencies',
-              e.deps.length ? h('ul', { class: 'deps' }, e.deps.map((d) => h('li', { class: 'mono' }, d))) : h('p', { class: 'muted small' }, 'No extra packages.'),
-              e.install.length ? h('ul', { class: 'cmds' }, e.install.map((c) => (looksLikeCommand(c) ? cmdRow(c) : h('li', { class: 'cmd-note small' }, c)))) : null),
-            e.run.length ? sec(lang.syntax === 'cpp' ? 'On your machine: compile and run' : 'On your machine', h('p', { class: 'muted small' }, 'From the method folder (', h('code', {}, `code/${e.file.split('/').slice(0, -1).join('/') || '.'}`), '):'), h('ul', { class: 'cmds' }, e.run.map(cmdRow))) : null,
-            e.usage ? sec('Usage', h('ul', { class: 'cmds' }, cmdRow(e.usage))) : null,
-            e.sampleFields.length ? sec('Sample input', h('dl', { class: 'kv' }, e.sampleFields.map(([k, v]) => [h('dt', {}, k), h('dd', { class: 'mono' }, v === '' ? h('span', { class: 'muted' }, '(empty)') : v)])))
-              : e.sampleInput ? sec('Sample input', h('pre', { class: 'io-block' }, e.sampleInput)) : null,
-            e.expectedOutput ? sec('Expected output', h('pre', { class: 'io-block' }, e.expectedOutput)) : null,
-            e.notes.length ? sec('Functions', h('ul', { class: 'notes' }, e.notes.map((n) => h('li', {}, n.fn ? [h('code', { class: 'fn' }, n.fn), ': '] : null, n.what)))) : null));
+            h('div', { class: 'runner-head' }, runBtn, runStatus),
+            h('p', { class: 'muted small runner-note' }, firstRunNote(lang.id)),
+            h('div', { class: 'runner-out-wrap' }, h('span', { class: 'runner-label', 'aria-hidden': 'true' }, 'Output'), out)));
       }));
     }
     root.replaceChildren(h('div', { class: 'code-top' }, tabs), body);

@@ -43,21 +43,6 @@ function applyPrefs() {
 }
 $('#theme-toggle').addEventListener('click', () => { prefs.set('theme', document.documentElement.classList.contains('dark') ? 'light' : 'dark'); applyPrefs(); });
 
-// Reduce-motion toggle (stored in localStorage; combined with the OS prefers-reduced-motion setting).
-const motionBtn = h('button', { id: 'motion-toggle', class: 'icon-btn', type: 'button', title: 'Turn animations off (M)', 'aria-label': 'Reduce motion', 'aria-pressed': 'false',
-  html: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="icon-label">Motion</span>' });
-$('.top-actions').prepend(motionBtn);
-function applyMotion() {
-  const on = prefs.get('motion', 'auto') === 'reduce';
-  anim.setMotionPreference(on ? 'reduce' : 'auto');
-  document.documentElement.classList.toggle('reduce-motion', on);
-  motionBtn.setAttribute('aria-pressed', on);
-  motionBtn.querySelector('.icon-label').textContent = on ? 'Motion off' : 'Motion';
-  motionBtn.title = on ? 'Turn animations back on (M)' : 'Turn animations off (M)';
-}
-function toggleMotion() { prefs.set('motion', prefs.get('motion', 'auto') === 'reduce' ? 'auto' : 'reduce'); applyMotion(); }
-motionBtn.addEventListener('click', toggleMotion);
-applyMotion();
 applyPrefs();
 
 const sidebar = createSidebar({ groups: GROUPS, total: methods.length, prefs });
@@ -107,7 +92,9 @@ const ICONS = {
   next: svgIcon('<path d="M8.5 5.5v13a.8.8 0 0 0 1.3.6l8.2-6.5a.8.8 0 0 0 0-1.2L9.8 4.9a.8.8 0 0 0-1.3.6z"/>'),
   last: svgIcon('<rect x="16.5" y="5" width="2.5" height="14" rx="1"/><path d="M5 5.5v13a.8.8 0 0 0 1.2.7l9.2-6.5a.8.8 0 0 0 0-1.4L6.2 4.8A.8.8 0 0 0 5 5.5z"/>'),
 };
-const TAB_LABEL = { visualizer: 'Visualizer', explanation: 'Explanation', code: 'Code', examples: 'Examples' };
+// The first tab holds the input form (and the visualization once Visualize is pressed), so it is called "Try it".
+// Its id stays 'visualizer' so existing #/<method> links keep working.
+const TAB_LABEL = { visualizer: 'Try it', explanation: 'Explanation', code: 'Code', examples: 'Examples' };
 
 /** The current view. Everything asynchronous it starts belongs to view.scope and dies with it. */
 let view = null;
@@ -199,7 +186,7 @@ function renderMethod(method, initial) {
   const kbd = (k) => h('kbd', {}, k);
   const legend = h('p', { class: 'kbd-legend' },
     h('span', {}, kbd('←'), kbd('→'), ' step'), h('span', {}, kbd('Space'), ' play'),
-    h('span', {}, kbd('Home'), kbd('End'), ' first / last'), h('span', {}, kbd('M'), ' motion'));
+    h('span', {}, kbd('Home'), kbd('End'), ' first / last'));
 
   const vizSection = h('section', { class: 'ws-viz', id: `viz-${method.id}`, hidden: true, 'aria-labelledby': `viz-h-${method.id}` },
     h('div', { class: 'viz-head' }, h('span', { class: 'viz-kicker', id: `viz-h-${method.id}` }, 'Visualization'), stepCount),
@@ -480,10 +467,8 @@ route();
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { if (view) { view.run(); e.preventDefault(); } return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (!(e.target instanceof Element) || e.target.closest('input, textarea, select, [contenteditable]')) return;
   if (sidebar.isOpen()) return;
-  const global = { m: toggleMotion, M: toggleMotion };
-  if (global[e.key]) { global[e.key](); e.preventDefault(); return; }
   if (!view || view.tab !== 'visualizer' || !view.vizOpen) return;
   if (e.target.closest('[role="tablist"], [role="radiogroup"]')) return;
   if (e.key === ' ' && e.target.closest('button, a, summary')) return;

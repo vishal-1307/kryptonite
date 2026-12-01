@@ -20,6 +20,7 @@ export const ICON = {
   menu: wrap('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   close: wrap('<path d="M6 6l12 12M18 6 6 18"/>'),
   copy: wrap('<rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>'),
+  play: wrap('<path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.5-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/>', true),
   check: wrap('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
 };
 /** Icon for a method or group id; unknown ids get a neutral square so new methods still have one. */

@@ -1,7 +1,7 @@
 // Hash routes (pure; shared by the app and the tests).
 //   #/                     home (all methods)
 //   #/c/<group-slug>       home filtered to one sidebar group
-//   #/<method>             method page, Visualizer tab
+//   #/<method>             method page, "Try it" tab (id 'visualizer')
 //   #/<method>/<tab>       method page, another tab (explanation | code | examples)
 //   …?a=<action>           optional action (e.g. ?a=decrypt)
 // Anything that does not start with "#/" (e.g. "#main" from the skip link) is an in-page anchor, not a route.

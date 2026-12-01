@@ -178,7 +178,7 @@ A new visual is also one file: create `visuals/<name>.js` exporting `{ type, ren
 
 ## Code examples (`code/`)
 
-Each method has a hand-written **Python 3** (standard library only) and **C++17** (standard library only) program in `code/<method>/`, with the same sample input and output format as the web page. The Code tab can run them in the browser (editable source, arguments, stdin, and a Run button). AES-128 and SHA-256 also have a library route (`aes128_lib.py` with `cryptography`, `sha256_lib.py` with `hashlib`). The AES functions use the visualizer's names (`key_expansion`, `sub_bytes`, `shift_rows`, `mix_columns`, `add_round_key` / `KeyExpansion`, `SubBytes`, …).
+Each method has a hand-written **Python 3** (standard library only) and **C++17** (standard library only) program in `code/<method>/`, with the same sample input and output format as the web page. The Code tab shows the Python 3 and C++17 program with a Run button: the source is editable and the program runs in the browser with its sample input. AES-128 and SHA-256 also have a library route in `code/` (`aes128_lib.py` with `cryptography`, `sha256_lib.py` with `hashlib`), checked by `code/verify.sh` but not offered in the Code tab (`cryptography` is not part of the self-hosted Pyodide). The AES functions use the visualizer's names (`key_expansion`, `sub_bytes`, `shift_rows`, `mix_columns`, `add_round_key` / `KeyExpansion`, `SubBytes`, …).
 
 ```sh
 cd code/caesar && python3 caesar.py                                   # Dwwdfn dw gdzq

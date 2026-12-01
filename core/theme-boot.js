@@ -9,7 +9,7 @@
       var meta = document.querySelector('meta[name=theme-color]');
       if (meta) meta.content = '#000000';
     }
-    if (localStorage.getItem('cv-motion') === 'reduce') root.classList.add('reduce-motion');
+    localStorage.removeItem('cv-motion'); // the old in-app Motion toggle is gone; drop its stored value
     var sb = localStorage.getItem('cv-sidebar');
     if (sb === 'collapsed' || (sb !== 'expanded' && window.innerWidth < 1200)) root.classList.add('sb-collapsed');
   } catch (e) { /* storage blocked: defaults */ }

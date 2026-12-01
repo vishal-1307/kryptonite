@@ -15,19 +15,24 @@ function fakeEl() {
   };
 }
 
-test('reduce-motion toggle: manual preference combines with the OS setting', () => {
-  anim.setMotionPreference('auto');
-  assert.equal(anim.reduced(), false, 'no OS preference in Node, toggle off → full motion');
-  anim.setMotionPreference('reduce');
-  assert.equal(anim.motionPreference(), 'reduce');
+// The OS prefers-reduced-motion setting is the only switch (no in-app toggle). Node has no matchMedia,
+// so the tests install a stand-in whose answer they control.
+let osReduce = false;
+globalThis.matchMedia = (q) => ({ media: q, matches: q.includes('prefers-reduced-motion') && osReduce, addEventListener() {} });
+const setOS = (on) => { osReduce = on; };
+
+test('motion is on by default; only the OS reduced-motion setting turns it down', () => {
+  setOS(false);
+  assert.equal(anim.reduced(), false, 'animations on by default');
+  setOS(true);
   assert.equal(anim.reduced(), true);
-  anim.setMotionPreference('anything-else');
-  assert.equal(anim.motionPreference(), 'auto');
+  setOS(false);
   assert.equal(anim.reduced(), false);
+  assert.equal('setMotionPreference' in anim, false, 'no manual motion toggle any more');
 });
 
 test('reduced motion: every animation is skipped, including a visual\'s entrance', () => {
-  anim.setMotionPreference('reduce');
+  setOS(true);
   const el = fakeEl();
   assert.equal(anim.animate(el, [{ transform: 'translateX(40px)' }, { transform: 'none' }], { duration: 800, delay: 300 }), null, 'default: skipped, shown instantly');
   assert.equal(anim.animate(el, [{ opacity: 0 }, { opacity: 1 }], { reduce: 'none' }), null);
@@ -36,7 +41,7 @@ test('reduced motion: every animation is skipped, including a visual\'s entrance
   assert.equal(anim.enter(el), null, 'enter() is instant too, so a step is final on the first frame');
   assert.equal(el.calls.length, 0, 'no WAAPI calls under reduced motion');
   anim.settle();
-  anim.setMotionPreference('auto');
+  setOS(false);
   const el2 = fakeEl();
   anim.setSpeed(2);
   anim.animate(el2, [{ transform: 'scale(.5)' }, { transform: 'none' }], { duration: 800, delay: 100 });
@@ -48,17 +53,6 @@ test('reduced motion: every animation is skipped, including a visual\'s entrance
   assert.equal(anim.activeCount(), 0);
 });
 
-test('switching reduce-motion on settles animations already running', () => {
-  anim.setMotionPreference('auto');
-  const el = fakeEl();
-  anim.animate(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 1000 });
-  assert.equal(anim.activeCount(), 1);
-  anim.setMotionPreference('reduce');
-  assert.equal(el.calls[0].finishedCalled, true);
-  assert.equal(anim.activeCount(), 0);
-  anim.setMotionPreference('auto');
-});
-
 // Fake animation with real-looking timing, for the settle cap.
 function timedAnim(delay, duration) {
   return { playbackRate: 1, currentTime: 0, effect: { getComputedTiming: () => ({ endTime: delay + duration }) }, finished: new Promise(() => {}), finish() {}, cancel() {} };
@@ -66,7 +60,7 @@ function timedAnim(delay, duration) {
 function timedEl(delay, duration) { return { animate: () => timedAnim(delay, duration) }; }
 
 test('settle cap: a step longer than 1.0 s is sped up uniformly; shorter steps are untouched', () => {
-  anim.setMotionPreference('auto'); anim.setSpeed(1); anim.settle();
+  setOS(false); anim.setSpeed(1); anim.settle();
   assert.equal(anim.STEP_CAP, 1000);
   const a = anim.animate(timedEl(0, 400), [{}, {}]), b = anim.animate(timedEl(1100, 400), [{}, {}]); // ends at 1500 ms
   const r = anim.fitStep();

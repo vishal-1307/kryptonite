@@ -21,7 +21,7 @@ components and visuals use only tokens — no raw hex values outside the token b
 
 ### Header (all pages, 56px, hairline bottom border, solid bg — no blur)
 ```
-[◆ Kryptonite] / Caesar cipher                [Motion] [◐ Dark] [GitHub]
+[◆ Kryptonite] / Caesar cipher                [◐ Dark]
 ```
 Method name shows as a breadcrumb only on method pages (hidden ≤600px). Buttons 36px tall (44px on touch/≤900px), text labels ≥601px, icon-only below.
 
@@ -138,7 +138,7 @@ Labels: 12px muted sentence case. Figcaptions 12px muted, centred.
 Motion: ease-out `cubic-bezier(.2,.7,.2,1)` for everything (the old spring curve is now an alias of it). No overshoot or bounce:
 `pop` = scale .9→1 + opacity .6→1; Playfair/Rail Fence letters settle from .88–.92 → 1; Rail Fence drops slide 1.2em with no
 rebound; Caesar wheel ticks flash the dot yellow instead of scaling it 1.35×; Base64 "=" settles 1.2→1 (was 1.6). No drop-shadows
-or glows. ≤1000 ms per step at 1× (settle cap in visuals/anim.js unchanged); Motion off = final state on the first frame.
+or glows. ≤1000 ms per step at 1× (settle cap in visuals/anim.js unchanged); OS reduced motion = final state on the first frame.
 Text content: the flow renderer (visuals/flow.js) shows plain labels instead of emoji pictograms (👩 🌐 👨 😈 dropped, 🔒 → "(secret)"), so methods/ stays untouched.
 
 ## 7. Logo
@@ -151,17 +151,16 @@ Files: `assets/logo-mark.svg`, `assets/logo.svg` (lockup), `favicon.svg`, `asset
 
 ## 8. Workspace, sidebar and tabs (ui-animations branch)
 
-* **Shell.** Collapsible sidebar (248px expanded, 64px icon rail with tooltips; toggle next to the logo; state in
+* **Shell.** Collapsible sidebar (248px expanded, 64px icon rail with tooltips; the collapse button sits next to the name, and in the rail it is
+  replaced by the logo, which is the "Open sidebar" button; state in
   `localStorage['cv-sidebar']`, default collapsed below 1200px when nothing is saved). Groups and counts come from the
   registry (`core/groups.js`): All Methods, Classical Ciphers, Modern Cryptography, Hashing & Encoding; category links go
   to `#/c/<slug>`. Below 900px it is a modal drawer (menu button in the top bar, focus trapped, Esc / scrim / link closes,
   focus returns to the menu button; `inert` when closed). Flat 24×24 stroke icons in `core/icons.js`.
-* **Method page.** Title row + tablist (Visualizer, Explanation, Code, Examples; ARIA tabs, arrow/Home/End keys,
-  deep links `#/aes/code`, `?a=decrypt`). Visualizer is a three-column workspace when the page container is ≥940px:
-  inputs + result | visualization with timeline and player under it | "What is happening", maths and step list.
-  At ≥560px viewport height the workspace is fixed to the viewport and the columns scroll inside, so the visualization
-  is always on screen at 1280×800. 680–939px: inputs and result side by side, visualization full width, explanation
-  below. Narrow: inputs, visualization, explanation stacked; Run scrolls the visualization into view.
+* **Method page.** Title row + tablist (Try it, Explanation, Code, Examples; ARIA tabs, arrow/Home/End keys,
+  deep links `#/aes/code`, `?a=decrypt`). "Try it" (route id `visualizer`) shows the inputs and result; the Visualize
+  button opens the visualization next to them (≥940px container) or below them, with the caption, maths, timeline and
+  player under the stage. Animations are always on; only the OS prefers-reduced-motion setting turns them off.
 * **Explanation** is built only from the method's own text and step titles/explanations (`core/explain.js`).
   **Examples** are produced by running the method (`core/examples.js`); "Load into visualizer" fills the inputs.
   **Code** reads `code/manifest.json` (see `docs/code-manifest.md`).

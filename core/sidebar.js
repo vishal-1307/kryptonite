@@ -2,7 +2,9 @@ import { h } from './dom.js';
 import { ICON, iconFor } from './icons.js';
 
 // Collapsible left sidebar (ChatGPT-desktop style).
-//  • Desktop (≥900px): expanded = icons + labels + counts; collapsed = narrow icon-only rail with tooltips.
+//  • Desktop (≥900px): expanded = icons + labels + counts, with the collapse button next to the name;
+//    collapsed = narrow icon-only rail with tooltips. In the rail the collapse button is gone and the logo
+//    itself is the "Open sidebar" button (aria-expanded="false").
 //    The choice is stored in localStorage (cv-sidebar) and applied before first paint by core/theme-boot.js.
 //  • Small screens (<900px): the same nav becomes an off-canvas drawer opened from the top-bar menu button.
 //    While open it is a modal dialog: focus is trapped inside, Esc / the scrim / a link closes it, and focus
@@ -14,12 +16,14 @@ export function createSidebar({ groups, total, prefs }) {
   const aside = document.getElementById('sidebar');
   const nav = document.getElementById('sb-nav');
   const toggle = document.getElementById('sb-toggle');
+  const expandBtn = document.getElementById('sb-expand');
   const closeBtn = document.getElementById('sb-close');
   const menuBtn = document.getElementById('menu-btn');
   const scrim = document.getElementById('sb-scrim');
   const tip = document.getElementById('sb-tip');
   const mq = matchMedia(DRAWER_MQ);
   toggle.innerHTML = ICON.collapse; closeBtn.innerHTML = ICON.close; menuBtn.innerHTML = ICON.menu;
+  expandBtn.querySelector('.sb-expand-hint').innerHTML = ICON.expand;
 
   const item = (href, icon, label, { count, cls = '', tipText } = {}) => h('a', {
     class: `sb-item ${cls}`, href, 'data-tip': tipText || label,
@@ -39,18 +43,25 @@ export function createSidebar({ groups, total, prefs }) {
   const collapsed = () => root.classList.contains('sb-collapsed');
   function syncToggle() {
     const c = collapsed();
-    toggle.innerHTML = c ? ICON.expand : ICON.collapse;
     toggle.setAttribute('aria-expanded', String(!c));
-    const label = c ? 'Expand sidebar' : 'Collapse sidebar';
-    toggle.setAttribute('aria-label', label); toggle.title = label;
+    expandBtn.setAttribute('aria-expanded', String(!c));
   }
   function setCollapsed(c, save = true) {
+    const hadFocus = document.activeElement === toggle || document.activeElement === expandBtn;
     root.classList.toggle('sb-collapsed', c);
     if (save) prefs.set('sidebar', c ? 'collapsed' : 'expanded');
     hideTip();
     syncToggle();
+    // The button that was pressed disappears; keep keyboard focus on its counterpart.
+    if (hadFocus) (c ? expandBtn : toggle).focus({ preventScroll: true });
   }
-  toggle.addEventListener('click', () => setCollapsed(!collapsed()));
+  toggle.addEventListener('click', () => setCollapsed(true));
+  expandBtn.addEventListener('click', () => setCollapsed(false));
+  expandBtn.dataset.tip = 'Open sidebar';
+  expandBtn.addEventListener('pointerenter', () => showTip(expandBtn));
+  expandBtn.addEventListener('pointerleave', hideTip);
+  expandBtn.addEventListener('focus', () => { if (expandBtn.matches(':focus-visible')) showTip(expandBtn); });
+  expandBtn.addEventListener('blur', hideTip);
 
   // ---- tooltips for the icon rail (a fixed element, so the scrolling nav never clips it)
   function showTip(a) {
