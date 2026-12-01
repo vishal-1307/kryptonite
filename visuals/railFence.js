@@ -109,6 +109,8 @@ export default {
     const el = h('figure', { class: 'v-railfence' },
       h('div', { class: 'rf-scroll' },
         h('div', { class: 'rf-wrap' }, h('div', { class: 'rf-labels' }, Array.from({ length: d.rails }, (_, i) => h('span', {}, `Rail ${i + 1}`))), grid)),
+      // Shown only while the grid is wider than the stage (core/scrollers.js sets .has-overflow, tabindex and a label).
+      h('p', { class: 'rf-hint', 'aria-hidden': 'true' }, h('span', { class: 'rf-hint-touch' }, 'Swipe to see more →'), h('span', { class: 'rf-hint-key' }, 'Scroll sideways (or focus it and use ← →) to see more')),
       h('figcaption', { class: 'mono' }));
     el.style.setProperty('--rf-cols', d.cols);
     el.style.setProperty('--rf-rails', d.rails);

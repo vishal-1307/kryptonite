@@ -57,8 +57,8 @@ function statusLabel(lang, status) {
 
 // One short line about the first Run: both runtimes are downloaded only then.
 const firstRunNote = (lang) => (lang === 'cpp'
-  ? 'Runs in your browser. The first Run downloads the C++ compiler (about 26 MB), then it is cached.'
-  : 'Runs in your browser. The first Run loads Python (about 12 MB), then it is cached.');
+  ? 'First Run downloads the C++ compiler (about 26 MB, then cached).'
+  : 'First Run loads Python (about 12 MB, then cached).');
 
 export function renderCodeTab(method, { scope, prefs }) {
   const root = h('div', { class: 'code-doc', 'aria-busy': 'true' }, h('p', { class: 'muted' }, 'Loading code…'));
@@ -165,8 +165,8 @@ export function renderCodeTab(method, { scope, prefs }) {
             copyStatus,
             editor),
           h('div', { class: 'code-runner' },
-            h('div', { class: 'runner-head' }, runBtn, runStatus),
-            h('p', { class: 'muted small runner-note' }, firstRunNote(lang.id)),
+            h('div', { class: 'runner-head' }, runBtn, h('p', { class: 'muted small runner-note' }, firstRunNote(lang.id)), runStatus),
+            h('p', { class: 'muted small runner-what' }, 'Run executes the sample code above, including your edits. It does not use the Try it inputs.'),
             h('div', { class: 'runner-out-wrap' }, h('span', { class: 'runner-label', 'aria-hidden': 'true' }, 'Output'), out)));
       }));
     }

@@ -63,12 +63,21 @@ function renderHome(categorySlug) {
   sidebar.setActive({ groupSlug: only ? only.slug : null, home: !only });
   main.className = 'view-home';
   const list = only ? [only] : GROUPS;
+  const lead = 'Pick a method and change the message (and the key, if it has one). The result updates as you type; Show steps walks through how it was made.';
+  const hero = only ? [] : [h('section', { class: 'hero', 'aria-labelledby': 'hero-h' },
+      h('div', { class: 'hero-text' },
+        h('h1', { id: 'hero-h', tabindex: '-1' }, 'See how encryption works, one step at a time'),
+        h('p', { class: 'hero-example' },
+          h('span', { class: 'hero-pair mono', 'aria-label': 'HELLO becomes KHOOR' }, h('span', {}, 'HELLO'), h('span', { class: 'hero-arrow', 'aria-hidden': 'true' }, '→'), h('span', { class: 'hero-out' }, 'KHOOR')),
+          h('span', { class: 'hero-caption' }, 'Caesar cipher · shift by 3')),
+        h('div', { class: 'hero-actions' },
+          h('a', { class: 'btn btn-primary btn-hero', href: '#/caesar?in=HELLO&viz=1' }, 'Try the Caesar demo'),
+          h('a', { class: 'btn btn-ghost btn-hero-2', href: '#catalog', onclick: (e) => { e.preventDefault(); const c = document.getElementById('catalog'); c.scrollIntoView({ behavior: anim.reduced() ? 'auto' : 'smooth', block: 'start' }); c.focus({ preventScroll: true }); } }, 'Browse all methods'))))];
   main.replaceChildren(
-    h('section', { class: 'home-head' },
-      h('h1', {}, only ? only.name : 'Choose a method'),
-      h('p', { class: 'lead' }, only
-        ? `${only.methods.length} method${only.methods.length === 1 ? '' : 's'}. Pick one, type a message and a key, press Run, then Visualize to step through it.`
-        : 'Type a message and a key, press Run to see the result, then Visualize to step through what the method does.'),
+    ...hero,
+    h('section', { class: 'home-head', id: 'catalog', tabindex: '-1' },
+      only ? h('h1', { tabindex: '-1' }, only.name) : h('h2', { class: 'home-title' }, 'All methods'),
+      h('p', { class: 'lead' }, only ? `${only.methods.length} method${only.methods.length === 1 ? '' : 's'}. ${lead}` : lead),
       only ? h('p', {}, h('a', { href: '#/', class: 'btn-link' }, `All methods (${methods.length})`)) : null),
     ...list.map((g) => h('section', { class: 'group', 'aria-labelledby': `g-${g.slug}` },
       h('h2', { class: 'group-title', id: `g-${g.slug}` }, `${g.name} (${g.methods.length})`),
@@ -92,7 +101,7 @@ const ICONS = {
   next: svgIcon('<path d="M8.5 5.5v13a.8.8 0 0 0 1.3.6l8.2-6.5a.8.8 0 0 0 0-1.2L9.8 4.9a.8.8 0 0 0-1.3.6z"/>'),
   last: svgIcon('<rect x="16.5" y="5" width="2.5" height="14" rx="1"/><path d="M5 5.5v13a.8.8 0 0 0 1.2.7l9.2-6.5a.8.8 0 0 0 0-1.4L6.2 4.8A.8.8 0 0 0 5 5.5z"/>'),
 };
-// The first tab holds the input form (and the visualization once Visualize is pressed), so it is called "Try it".
+// The first tab holds the input form (and the steps once Show steps is pressed), so it is called "Try it".
 // Its id stays 'visualizer' so existing #/<method> links keep working.
 const TAB_LABEL = { visualizer: 'Try it', explanation: 'Explanation', code: 'Code', examples: 'Examples' };
 
@@ -140,7 +149,10 @@ function renderMethod(method, initial) {
 
   // --- input column
   const formErr = h('div', { class: 'form-error', role: 'alert', id: `form-err-${method.id}` });
-  const form = buildForm(method, { onInput: () => scheduleRun() });
+  // Methods with more than two inputs show the main text field (or nothing) and fold the rest into
+  // "Customize inputs", so a complete sample and its result fit on the first screen of a phone.
+  const collapse = method.inputs.length > 2 ? method.inputs.filter((i) => i.id !== method.ioField).map((i) => i.id) : [];
+  const form = buildForm(method, { onInput: () => { setEdited(true); scheduleRun(); }, collapse });
   const actionBar = h('div', { class: 'segmented mode-switch', role: 'radiogroup', 'aria-label': 'What to do', hidden: actions.length < 2 }, actions.map((a) => h('button', {
     type: 'button', role: 'radio', 'data-action': a.id, onclick: () => setAction(a.id, true),
   }, a.label)));
@@ -150,11 +162,16 @@ function renderMethod(method, initial) {
     const i = actions.indexOf(action), n = (i + (e.key === 'ArrowRight' ? 1 : -1) + actions.length) % actions.length;
     setAction(actions[n].id, true); actionBar.querySelector(`[data-action="${actions[n].id}"]`).focus();
   });
-  const presets = method.examples ? h('div', { class: 'examples' }, h('span', { class: 'examples-label' }, 'Try:'), method.examples.map((ex) => h('button', { type: 'button', class: 'chip', onclick: () => { form.setValues(ex.values); run(); } }, ex.label))) : null;
-  const runBtn = h('button', { type: 'button', class: 'btn btn-primary btn-run', onclick: () => run(), html: `${ICONS.play}<span>Run</span>` });
-  const resetBtn = h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => { form.setValues(defaultValues(method)); run(); } }, 'Reset');
-  const vizBtnLabel = h('span', {}, 'Visualize');
-  const vizBtn = h('button', { type: 'button', class: 'btn btn-viz', 'aria-expanded': 'false', 'aria-controls': `viz-${method.id}`, onclick: () => setVizOpen(!vizOpen) }, vizBtnLabel);
+  const presets = method.examples ? h('div', { class: 'examples' }, h('span', { class: 'examples-label' }, 'Try:'), method.examples.map((ex) => h('button', { type: 'button', class: 'chip', onclick: () => { form.setValues(ex.values); setEdited(true); run(); } }, ex.label))) : null;
+  // Every method recomputes as you type (debounced), so there is no Run button: the result is always current.
+  // Reset brings back the whole starting example, including Encrypt/Decrypt.
+  const resetBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-sm btn-reset', title: 'Back to the starting example', onclick: () => resetExample() }, 'Reset example');
+  const vizBtnLabel = h('span', {}, 'Show steps');
+  const vizBtn = h('button', { type: 'button', class: 'btn btn-primary btn-viz', 'aria-expanded': 'false', 'aria-controls': `viz-${method.id}`, onclick: () => setVizOpen(!vizOpen) }, vizBtnLabel);
+  const liveNote = h('span', { class: 'live-note' });
+  let edited = false;
+  function setEdited(on) { edited = on; liveNote.textContent = on ? 'Updates as you type' : 'Sample · updates as you type'; }
+  setEdited(false);
 
   const outLabel = h('div', { class: 'out-label', id: `out-label-${method.id}` });
   const outValue = h('output', { class: 'out-value mono', 'aria-labelledby': `out-label-${method.id}` });
@@ -188,26 +205,28 @@ function renderMethod(method, initial) {
     h('span', {}, kbd('←'), kbd('→'), ' step'), h('span', {}, kbd('Space'), ' play'),
     h('span', {}, kbd('Home'), kbd('End'), ' first / last'));
 
+  // Step bar: the caption with Back / Play / Next right under the stage, so the next action is next to what it
+  // changes (also on short landscape screens). The timeline, speed and first/last jumps are secondary, below.
   const vizSection = h('section', { class: 'ws-viz', id: `viz-${method.id}`, hidden: true, 'aria-labelledby': `viz-h-${method.id}` },
-    h('div', { class: 'viz-head' }, h('span', { class: 'viz-kicker', id: `viz-h-${method.id}` }, 'Visualization'), stepCount),
+    h('div', { class: 'viz-head' }, h('span', { class: 'viz-kicker', id: `viz-h-${method.id}` }, 'Steps'), stepCount),
     stage,
-    stepTitle,
+    h('div', { class: 'step-bar' }, stepTitle,
+      h('div', { class: 'player ctrl-row', role: 'toolbar', 'aria-label': 'Step controls' },
+        h('div', { class: 'ctrl-main' }, prevBtn, playBtn, nextBtn))),
     details,
-    h('div', { class: 'player', role: 'toolbar', 'aria-label': 'Step controls' },
-      h('div', { class: 'timeline' }, h('div', { class: 'scrub-wrap' }, ticks, scrub),
-        h('label', { class: 'speed-wrap', for: `speed-${method.id}` }, h('span', {}, 'Speed'), speed)),
-      h('div', { class: 'ctrl-row' },
-        h('div', { class: 'ctrl-main' }, firstBtn, prevBtn, playBtn, nextBtn, lastBtn))),
+    h('div', { class: 'timeline' }, firstBtn, h('div', { class: 'scrub-wrap' }, ticks, scrub), lastBtn,
+      h('label', { class: 'speed-wrap', for: `speed-${method.id}` }, h('span', {}, 'Speed'), speed)),
     legend,
     live);
 
   const workspace = h('div', { class: 'ws', id: 'panel-visualizer', role: 'tabpanel', 'aria-labelledby': 'tab-visualizer' },
     h('section', { class: 'ws-inputs', 'aria-label': 'Input' },
       actionBar, presets, form.el, formErr,
-      h('div', { class: 'actions' }, runBtn, vizBtn, resetBtn, h('span', { class: 'kbd-hint' }, kbd('Ctrl'), '+', kbd('Enter'))),
       h('div', { class: 'result' },
-        h('div', { class: 'out-head' }, outLabel, h('div', { class: 'out-tools' }, copyBtn)),
-        outValue, copyStatus, chainBtn)),
+        h('div', { class: 'out-head' }, h('div', { class: 'out-title' }, outLabel, liveNote), h('div', { class: 'out-tools' }, copyBtn)),
+        outValue, copyStatus,
+        h('div', { class: 'result-actions' }, vizBtn, chainBtn)),
+      h('div', { class: 'actions' }, resetBtn)),
     vizSection);
   panels.visualizer = workspace;
   for (const t of ['explanation', 'code', 'examples']) panels[t] = h('div', { class: `doc-panel doc-${t}`, id: `panel-${t}`, role: 'tabpanel', 'aria-labelledby': `tab-${t}`, tabindex: '0', hidden: true });
@@ -215,8 +234,11 @@ function renderMethod(method, initial) {
   main.replaceChildren(
     h('header', { class: 'mhead' },
       h('div', { class: 'mh-text' },
-        h('p', { class: 'mh-cat' }, group ? group.name : method.category, group && group.name !== method.category ? h('span', { class: 'mh-sub' }, ` · ${method.category}`) : null),
-        h('h1', {}, method.name),
+        h('nav', { class: 'mh-cat', 'aria-label': 'Breadcrumb' },
+          h('a', { href: '#/', class: 'mh-all' }, 'All methods'), h('span', { class: 'mh-sep', 'aria-hidden': 'true' }, ' / '),
+          group ? h('a', { href: `#/c/${group.slug}` }, group.name) : method.category,
+          group && group.name !== method.category ? h('span', { class: 'mh-sub' }, ` · ${method.category}`) : null),
+        h('h1', { tabindex: '-1' }, method.name),
         h('p', { class: 'mh-desc' }, method.description)),
       tablist),
     panels.visualizer, panels.explanation, panels.code, panels.examples,
@@ -418,7 +440,7 @@ function renderMethod(method, initial) {
     vizSection.hidden = !vizOpen;
     workspace.classList.toggle('is-viz', vizOpen);
     vizBtn.setAttribute('aria-expanded', String(vizOpen));
-    vizBtnLabel.textContent = vizOpen ? 'Hide' : 'Visualize';
+    vizBtnLabel.textContent = vizOpen ? 'Hide steps' : 'Show steps';
     vizBtn.classList.toggle('is-open', vizOpen);
     if (vizOpen && player.current) renderStep(player.current, { direction: 0 });
     if (vizOpen && scroll) {
@@ -428,16 +450,26 @@ function renderMethod(method, initial) {
     if (!vizOpen && player.playing) player.pause();
   }
 
+  function resetExample() {
+    form.setValues(defaultValues(method));
+    setAction(actions[0].id, false);
+    setEdited(false);
+    run();
+  }
+
+  // Deep links: ?in=<text> fills the main field, ?viz=1 opens the steps at step 1 (the home page's Caesar demo).
+  if (initial.input != null && method.ioField) form.setValues({ [method.ioField]: initial.input });
   setAction(action.id, false);
   showTab(tab);
   run();
+  if (initial.viz && tab === 'visualizer') scope.requestAnimationFrame(() => setVizOpen(true));
 
   return {
     methodId: method.id, scope, player,
     get action() { return action.id; },
     get tab() { return tab; },
     get vizOpen() { return vizOpen; },
-    showTab, setAction, run: () => runBtn.click(),
+    showTab, setAction, run: () => run(),
   };
 }
 
@@ -450,7 +482,10 @@ function route() {
     return;
   }
   sidebar.closeDrawer();
+  // A link chosen in the mobile drawer moves focus to the new page's heading (not back to the menu button).
+  const focusHeading = sidebar.takeNavFocus();
   if (r.view === 'method' && view && view.methodId === r.id) {
+    if (focusHeading) main.querySelector('h1')?.focus({ preventScroll: true });
     if (r.action && r.action !== view.action) view.setAction(r.action, true);
     if (r.tab !== view.tab) view.showTab(r.tab);
     return;
@@ -459,6 +494,7 @@ function route() {
   if (r.view === 'method') view = renderMethod(byId[r.id], r);
   else renderHome(r.category);
   window.scrollTo({ top: 0 });
+  if (focusHeading) main.querySelector('h1')?.focus({ preventScroll: true });
 }
 window.addEventListener('hashchange', route);
 route();

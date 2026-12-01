@@ -193,6 +193,22 @@ kbd { display: inline-block; font-size: var(--fs-xs); font-weight: 500; line-hei
 
 /* ---------- Home ---------- */
 .home-head { padding: var(--s5) 0 var(--s2); }
+.home-head:focus { outline: none; }
+.home-title { font-size: var(--fs-xl); letter-spacing: -0.015em; }
+/* Home hero: one line of promise, one worked example, two actions. Kept short so the catalog shows below it. */
+.hero { margin-top: var(--s4); padding: var(--s5) var(--s5); border: 1px solid var(--border); border-radius: var(--r-lg); background: linear-gradient(135deg, var(--accent-soft), var(--bg) 70%); }
+.hero h1 { font-size: var(--fs-3xl); letter-spacing: -0.02em; line-height: 1.15; max-width: 22ch; }
+.hero h1:focus { outline: none; }
+.hero-example { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3); margin: var(--s3) 0 0; }
+.hero-pair { display: inline-flex; align-items: baseline; gap: var(--s2); font-size: var(--fs-xl); font-weight: 600; }
+.hero-arrow { color: var(--muted); }
+.hero-out { color: var(--accent-ink); }
+.dark .hero-out { color: var(--accent); }
+.hero-caption { font-size: var(--fs-sm); color: var(--muted); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); margin-top: var(--s4); }
+.hero-actions .btn { height: 44px; padding-inline: var(--s5); font-size: var(--fs-md); }
+.hero-actions .btn-hero-2 { color: var(--accent-ink); border-color: var(--border-strong); background: var(--bg); }
+.dark .hero-actions .btn-hero-2 { color: var(--accent); }
 .home-head h1 { font-size: var(--fs-3xl); letter-spacing: -0.02em; }
 .home-head .lead { font-size: var(--fs-lg); margin-top: var(--s2); }
 .group { margin-top: var(--s6); }
@@ -226,10 +242,11 @@ kbd { display: inline-block; font-size: var(--fs-xs); font-weight: 500; line-hei
 .dark .tab.is-active { background: var(--cell); }
 .dark .tab:hover:not(.is-active) { background: var(--cell); }
 /* Very narrow phones: the four tabs sit in a 2×2 grid so every label fits without scrolling. */
-@media (max-width: 400px) { .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; } }
+/* Small phones: the four tabs stay on one row (a 2×2 grid pushed the result below the fold at 320 px). */
+@media (max-width: 400px) { .tabs .tab { padding: 0 6px; font-size: .8125rem; } }
 
 /* ---------- Try it workspace (inputs + on-demand visualization) ----------
-   The page opens with inputs + output only. Visualization (and the step player) appear after Visualize.
+   The page opens with inputs + output only. Visualization (and the step player) appear after Show steps.
    Mobile: inputs, then visualization underneath.
    Tablet (page ≥ 680px): inputs in two columns, visualization full width below.
    Desktop (page ≥ 940px, when open): two columns — inputs | visualization + player. */
@@ -265,13 +282,25 @@ kbd { display: inline-block; font-size: var(--fs-xs); font-weight: 500; line-hei
 .field-error:empty, .form-error:empty { display: none; }
 .form-error { padding: var(--s2) var(--s3); background: var(--danger-soft); border-radius: var(--r); }
 .actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
-.btn-run { height: 44px; padding: 0 var(--s5) 0 var(--s4); font-size: var(--fs-md); min-width: 120px; }
-.btn-run svg { width: 18px; height: 18px; }
-.btn-viz { height: 44px; padding: 0 var(--s5); font-size: var(--fs-md); min-width: 120px; font-weight: 600; border: 1px solid var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
-.btn-viz:hover { background: color-mix(in srgb, var(--accent-soft) 70%, var(--accent)); }
-.dark .btn-viz { color: var(--accent); }
+.btn-reset { padding-inline: var(--s2); }
+/* "Show steps" sits under the result it explains. */
+.btn-viz { height: 44px; padding: 0 var(--s5); font-size: var(--fs-md); min-width: 132px; }
 .btn-viz.is-open { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
-.kbd-hint { margin-left: auto; font-size: var(--fs-xs); color: var(--muted); display: inline-flex; gap: 3px; align-items: center; }
+.btn-viz.is-open:hover { background: var(--surface); border-color: var(--text); }
+.result-actions { display: flex; align-items: center; gap: var(--s2) var(--s4); flex-wrap: wrap; }
+.result-actions .btn-link { align-self: center; }
+.out-title { display: flex; align-items: baseline; gap: var(--s1) var(--s2); flex-wrap: wrap; min-width: 0; }
+.live-note { font-size: var(--fs-xs); color: var(--muted); font-weight: 400; }
+/* "Customize inputs": secondary fields of AES / RSA / DH, folded under a summary of their values. */
+.customize { grid-column: 1 / -1; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); min-width: 0; }
+.customize > summary { cursor: pointer; padding: var(--s2) var(--s3); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s2); list-style: none; }
+.customize > summary::-webkit-details-marker { display: none; }
+.customize > summary::before { content: '▸'; color: var(--muted); font-size: var(--fs-sm); }
+.customize[open] > summary::before { content: '▾'; }
+.cust-title { font-size: var(--fs-sm); font-weight: 600; }
+.cust-sum { font-size: var(--fs-xs); color: var(--muted); font-family: var(--mono); min-width: 0; overflow-wrap: anywhere; }
+.customize[open] .cust-sum { display: none; }
+.cust-body { padding: 0 var(--s3) var(--s3); }
 
 .result { display: flex; flex-direction: column; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--border); min-width: 0; }
 .out-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 32px; }
@@ -310,11 +339,15 @@ kbd { display: inline-block; font-size: var(--fs-xs); font-weight: 500; line-hei
   .v-letterstrip .cell { font-size: .72rem; }
   .v-letterstrip .ls-col, .v-letterstrip .ls-labels { grid-template-rows: auto auto auto; }
 }
-@container viz (max-width: 400px) {
-  .ctrl-main { width: 100%; }
-  .ctrl-main .ctrl { flex: 1 1 0; min-width: 44px; padding: 0; }
-  .ctrl-main .ctrl-play { flex: 1.5 1 0; }
-  .ctrl-main .ctrl .ctrl-label { display: none; }
+/* Step bar: the step title with Back / Play / Next beside it (stacked when narrow). */
+.step-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); flex-wrap: wrap; padding: var(--s2) 0; background: var(--bg); position: relative; z-index: 1; }
+.step-bar .step-title { text-align: left; flex: 1 1 14rem; min-width: 0; }
+.step-bar .player { padding: 0; flex: 0 0 auto; }
+.timeline .ctrl-edge { flex: none; }
+@container viz (max-width: 560px) {
+  .step-bar .player, .ctrl-main { width: 100%; }
+  .ctrl-main .ctrl { flex: 1 1 0; min-width: 0; padding: 0 var(--s2); }
+  .ctrl-main .ctrl-play { flex: 1.3 1 0; }
 }
 .ctrl { min-width: 44px; height: 44px; padding: 0 var(--s3); border-radius: var(--r); border: 1px solid var(--input-border); background: var(--bg); color: var(--text); cursor: pointer; font-size: var(--fs-sm); font-weight: 600;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); transition: border-color var(--dur-fast), background var(--dur-fast); }
@@ -338,7 +371,7 @@ kbd { display: inline-block; font-size: var(--fs-xs); font-weight: 500; line-hei
 .details .m-line code { font-size: .95rem; }
 .kbd-legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin: 0; font-size: var(--fs-xs); color: var(--muted); }
 .kbd-legend span { display: inline-flex; align-items: center; gap: 3px; }
-@media (hover: none) and (pointer: coarse) { .kbd-legend, .kbd-hint { display: none; } }
+@media (hover: none) and (pointer: coarse) { .kbd-legend { display: none; } }
 .all-steps { min-width: 0; border-top: 1px solid var(--border); padding-top: var(--s2); }
 .all-steps summary { cursor: pointer; color: var(--muted); font-size: var(--fs-sm); font-weight: 600; width: max-content; }
 .all-steps summary:hover { color: var(--text); }
@@ -353,10 +386,11 @@ kbd { display: inline-block; font-size: var(--fs-xs); font-weight: 500; line-hei
   .ws-inputs { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: 'mode result' 'presets result' 'form result' 'err result' 'actions result'; align-content: start; column-gap: var(--s5); }
   .ws-inputs > .mode-switch { grid-area: mode; } .ws-inputs > .examples { grid-area: presets; } .ws-inputs > .form { grid-area: form; }
   .ws-inputs > .form-error { grid-area: err; } .ws-inputs > .actions { grid-area: actions; }
+  .step-bar .step-title { text-align: left; }
   .ws-inputs > .result { grid-area: result; border-top: 0; padding-top: 0; padding-left: var(--s5); border-left: 1px solid var(--border); align-self: stretch; }
   .stage { min-height: 280px; }
 }
-/* Desktop: inputs | visualization when Visualize is on; otherwise a compact input card. */
+/* Desktop: inputs | visualization when Show steps is on; otherwise a compact input card. */
 @container page (min-width: 940px) {
   .ws.is-viz { grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: 'in viz'; align-items: stretch; }
   .ws-inputs { display: flex; flex-direction: column; }
@@ -369,7 +403,7 @@ kbd { display: inline-block; font-size: var(--fs-xs); font-weight: 500; line-hei
 }
 @media (min-height: 560px) {
   @container page (min-width: 940px) {
-    /* Only while the Visualize panel is showing. .ws.is-viz stays on the hidden panel after the user switches tabs, and a 100dvh lock would clip the Code tab under the footer. */
+    /* Only while the steps panel is showing. .ws.is-viz stays on the hidden panel after the user switches tabs, and a 100dvh lock would clip the Code tab under the footer. */
     .view-method:has(.ws.is-viz:not([hidden])) { flex: none; height: min(calc(100dvh - var(--top-h)), 1100px); padding-bottom: var(--s3); }
     .ws.is-viz { flex: 1 1 auto; min-height: 0; }
     .ws.is-viz .ws-inputs { overflow-y: auto; overscroll-behavior: contain; }
@@ -452,7 +486,7 @@ figcaption { margin-top: var(--s2); font-size: var(--fs-xs); color: var(--muted)
 
 /* wheel (Caesar) */
 .v-wheel { width: min(300px, 80vw); }
-/* Leave room for the letter strip under the wheel in the viewport-locked Visualize stage. */
+/* Leave room for the letter strip under the wheel in the viewport-locked steps stage. */
 .stage:has(.v-letterstrip) { gap: var(--s3); padding: var(--s3); align-content: center; }
 .stage:has(.v-letterstrip) .v-wheel { width: min(250px, 64cqw, 80vw); }
 .wheel-svg { width: 100%; height: auto; display: block; overflow: visible; }
@@ -715,6 +749,11 @@ figcaption { margin-top: var(--s2); font-size: var(--fs-xs); color: var(--muted)
 @media (max-width: 600px) {
   main { padding: var(--s3) var(--s3) var(--s5); }
   .home-head { padding-top: var(--s2); }
+  .hero { margin-top: var(--s1); padding: var(--s4); }
+  .hero h1 { font-size: 1.5rem; }
+  .hero-pair { font-size: var(--fs-lg); }
+  .hero-actions { margin-top: var(--s3); }
+  .hero-actions .btn { flex: 1 1 auto; padding-inline: var(--s3); }
   .home-head h1 { font-size: var(--fs-2xl); }
   .home-head .lead { font-size: var(--fs-md); }
   .group { margin-top: var(--s5); }
@@ -727,33 +766,38 @@ figcaption { margin-top: var(--s2); font-size: var(--fs-xs); color: var(--muted)
   .ws-inputs, .ws-viz { padding: var(--s3); }
   .field textarea { min-height: 3.2rem; }
   .ws-viz { padding: var(--s2) var(--s3) 0; }
-  .btn-run { flex: 1 1 auto; }
-  .kbd-hint, .kbd-legend { display: none; }
+  .result-actions .btn-viz { flex: 1 1 auto; }
+  .kbd-legend { display: none; }
   .stage { padding: var(--s3); min-height: 160px; gap: var(--s3); }
   .v-flow { grid-template-columns: 1fr !important; }
   .flow-col + .flow-col { border-left: 0; border-top: 1px solid var(--border); }
   .ctrl-row { gap: var(--s2); }
-  .ctrl-main { flex: 1 1 100%; }
-  .ctrl-main .ctrl { flex: 1 1 0; min-width: 0; padding: 0 var(--s2); }
-  .ctrl-main .ctrl-play { flex: 1.6 1 0; }
-  .ctrl-edge { flex: .7 1 0 !important; }
+  .step-bar .step-title { flex-basis: 100%; }
   .speed-wrap > span { display: none; }
   .top-actions { gap: 6px; }
   .ls-cols { gap: 2px; }
-  .player { border-top-color: var(--border); margin-inline: calc(-1 * var(--s3)); padding-inline: var(--s3); }
 }
 @media (max-width: 380px) {
   .topbar { padding-inline: var(--s3); gap: var(--s2); }
   .top-actions { gap: 4px; }
   .top-brand .brand-name { font-size: 1rem; }
 }
-/* Narrow screens: player buttons become icon-only (the label stays as aria-label/title). */
+/* Narrow screens: Back / Play / Next keep their visible labels and share the row; speed and the first/last
+   jumps are secondary (smaller, on the timeline row). */
 @media (max-width: 480px) {
   .ctrl-main { gap: 6px; }
-  .ctrl-main .ctrl .ctrl-label { display: none; }
-  .ctrl-main .ctrl, .ctrl-main .ctrl-play, .ctrl-edge { flex: 1 1 0 !important; min-width: 44px; padding: 0; }
-  .ctrl-main .ctrl-play { flex: 1.4 1 0 !important; }
-  .ctrl svg { width: 20px; height: 20px; }
+  .ctrl-main .ctrl { flex: 1 1 0; min-width: 0; padding: 0 var(--s1); gap: 4px; }
+  .ctrl-main .ctrl-play { flex: 1.25 1 0; }
+  .timeline { gap: var(--s2); }
+  .timeline .ctrl-edge { min-width: 40px; padding: 0; }
+  .speed { height: 36px; min-height: 40px; }
+}
+/* Short landscape phones: keep the step bar on screen after "Show steps" by capping the stage height. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .ws-viz .stage { min-height: 0; max-height: calc(100dvh - var(--top-h) - 150px); overflow: auto; padding: var(--s2); }
+  .ws-viz .viz-head { display: none; }
+  .step-bar { padding: var(--s1) 0; }
+  .step-bar .step-title { font-size: var(--fs-sm); }
 }
 /* Touch / narrow screens: every interactive control is at least 44×44 px (WCAG 2.5.5). */
 @media (pointer: coarse), (max-width: 900px) {
@@ -834,10 +878,35 @@ figcaption { margin-top: var(--s2); font-size: var(--fs-xs); color: var(--muted)
 .btn-run-code { height: 40px; min-width: 110px; font-weight: 600; }
 .btn-run-code svg { width: 16px; height: 16px; }
 .runner-status { font-size: var(--fs-sm); color: var(--muted); }
-.runner-note { margin: 0; }
+.runner-note { margin: 0; flex: 1 1 14rem; }
+.runner-what { margin: var(--s1) 0 0; }
 .runner-label { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
 .runner-out-wrap { display: flex; flex-direction: column; gap: 4px; }
 .runner-output { margin: 0; min-height: 5rem; max-height: 16rem; overflow: auto; padding: var(--s3); border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); font-size: .85rem; white-space: pre-wrap; word-break: break-word; }
 .runner-output.is-error { border-color: var(--danger); }
 .runner-output .out-err { color: var(--danger); }
 .runner-output .out-sys { color: var(--muted); }
+
+/* Rail Fence: a small hint while the grid is wider than its box (the scroller is focusable then; core/scrollers.js). */
+.rf-hint { display: none; margin: var(--s1) 0 0; font-size: var(--fs-xs); color: var(--muted); text-align: center; }
+.rf-scroll.has-overflow + .rf-hint { display: block; }
+.rf-hint-touch { display: none; }
+@media (pointer: coarse) { .rf-hint-touch { display: inline; } .rf-hint-key { display: none; } }
+/* Method header breadcrumb */
+.mh-cat a { color: inherit; text-decoration: none; display: inline-block; padding-block: 4px; }
+.mh-cat a:hover { color: var(--text); text-decoration: underline; }
+.mh-cat .mh-all { color: var(--accent-ink); }
+.dark .mh-cat .mh-all { color: var(--accent); }
+.mh-sep { color: var(--border-strong); }
+.mhead h1:focus { outline: none; }
+@media (pointer: coarse), (max-width: 900px) {
+  .mh-cat a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -9px; }
+}
+/* Phones: keep the result and "Show steps" close to the top. Long descriptions show two lines (the full text is
+   in Explanation) and the "Try:" sample chips scroll sideways in one row instead of stacking. */
+@media (max-width: 600px) {
+  .mh-desc { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ws-inputs > .examples { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--s3)); padding-inline: var(--s3); }
+  .ws-inputs > .examples::-webkit-scrollbar { display: none; }
+  .ws-inputs > .examples .chip { flex: none; white-space: nowrap; }
+}

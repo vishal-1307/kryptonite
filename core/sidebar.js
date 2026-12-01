@@ -88,14 +88,31 @@ export function createSidebar({ groups, total, prefs }) {
       if (open) { aside.setAttribute('aria-modal', 'true'); aside.removeAttribute('inert'); } else { aside.removeAttribute('aria-modal'); aside.setAttribute('inert', ''); }
     } else { aside.removeAttribute('role'); aside.removeAttribute('aria-modal'); aside.removeAttribute('inert'); }
   }
+  const page = document.querySelector('.page');
+  const skip = document.querySelector('.skip');
+  function setBackgroundInert(on) {
+    for (const el of [page, skip]) if (el) { if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); }
+  }
+  // Focus moves into the drawer once it is really visible. Under reduced motion the visibility transition still
+  // takes a frame, so focus() is retried until it lands (a hidden element silently refuses focus).
+  function focusInto() {
+    const target = aside.querySelector('.sb-item.is-active') || focusables()[0] || closeBtn;
+    let tries = 0;
+    const attempt = () => {
+      if (!open) return;
+      target.focus({ preventScroll: true });
+      if (!aside.contains(document.activeElement) && ++tries < 20) setTimeout(attempt, 16);
+    };
+    attempt();
+  }
   function openDrawer() {
     if (!isDrawer() || open) return;
     open = true;
     root.classList.add('sb-open');
     menuBtn.setAttribute('aria-expanded', 'true');
     setDrawerA11y();
-    const cur = aside.querySelector('.sb-item.is-active') || focusables()[0];
-    (cur || aside).focus({ preventScroll: true });
+    setBackgroundInert(true);
+    focusInto();
   }
   function closeDrawer(restore = true) {
     if (!open) return;
@@ -103,21 +120,25 @@ export function createSidebar({ groups, total, prefs }) {
     root.classList.remove('sb-open');
     menuBtn.setAttribute('aria-expanded', 'false');
     setDrawerA11y();
+    setBackgroundInert(false);
     if (restore) menuBtn.focus({ preventScroll: true });
   }
   menuBtn.addEventListener('click', () => (open ? closeDrawer() : openDrawer()));
   closeBtn.addEventListener('click', () => closeDrawer());
   scrim.addEventListener('click', () => closeDrawer());
-  aside.addEventListener('keydown', (e) => {
+  // Escape closes the drawer wherever focus is, and Tab stays inside it.
+  document.addEventListener('keydown', (e) => {
     if (!open) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDrawer(); return; }
     if (e.key !== 'Tab') return;
     const f = focusables(); if (!f.length) return;
     const first = f[0], last = f[f.length - 1];
+    if (!aside.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  });
-  nav.addEventListener('click', (e) => { if (e.target.closest('a') && open) closeDrawer(false); });
+  }, true);
+  let navFocus = false;
+  nav.addEventListener('click', (e) => { if (e.target.closest('a') && open) { navFocus = true; closeDrawer(false); } });
   mq.addEventListener('change', () => { if (!isDrawer()) closeDrawer(false); setDrawerA11y(); hideTip(); });
   setDrawerA11y();
   syncToggle();
@@ -135,6 +156,8 @@ export function createSidebar({ groups, total, prefs }) {
       });
     },
     closeDrawer: () => closeDrawer(false),
+    /** True once after a drawer link was chosen: the router then focuses the new page heading. */
+    takeNavFocus: () => { const v = navFocus; navFocus = false; return v; },
     isOpen: () => open,
     setCollapsed,
   };
