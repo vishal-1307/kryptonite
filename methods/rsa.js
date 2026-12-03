@@ -235,7 +235,7 @@ function unsafeStep(k) {
   };
 }
 
-const intInput = (id, label, def, help) => ({ id, label, type: 'number', default: def, min: 2, help,
+const intInput = (id, label, def, help, extra = {}) => ({ id, label, type: 'number', default: def, min: 2, max: 10_000_000, help, ...extra,
   validate: (v) => (Number.isInteger(v) && v >= 2 && v <= 1e7 ? null : `${label} must be a whole number between 2 and 10,000,000.`) });
 
 export default {
@@ -245,8 +245,8 @@ export default {
   description: 'Public-key encryption: key generation from two primes, then c = mᵉ mod n and m = cᵈ mod n. This is textbook RSA: small numbers and no OAEP/PSS padding.',
   ioField: 'message',
   inputs: [
-    intInput('p', 'Prime p', 61),
-    intInput('q', 'Prime q', 53),
+    intInput('p', 'Prime p', 61, 'Must be prime; arrows jump to the next or previous prime', { snap: 'prime' }),
+    intInput('q', 'Prime q', 53, 'Must be prime; arrows jump to the next or previous prime', { snap: 'prime' }),
     intInput('e', 'Public exponent e', 17),
     { id: 'format', label: 'Message format', type: 'select', default: 'text', options: [{ value: 'text', label: 'Text (each character → its code)' }, { value: 'numbers', label: 'Numbers (space-separated)' }] },
     { id: 'message', label: 'Message', type: 'textarea', default: 'HI', help: 'When decrypting, paste the ciphertext numbers' },

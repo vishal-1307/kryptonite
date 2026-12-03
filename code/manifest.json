@@ -592,28 +592,33 @@
       "deps": [],
       "install": "none (Python 3 standard library only)",
       "run": "python3 sha256.py",
-      "usage": "python3 sha256.py \"text\"",
+      "usage": "python3 sha256.py [sha1|sha224|sha256|sha384|sha512] \"text\"",
       "sampleInput": {
         "action": "hash",
+        "variant": "sha256",
         "text": "abc"
       },
       "expectedOutput": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
       "notes": [
         {
           "fn": "pad",
-          "what": "Appends 0x80, zeros and the 64-bit length"
+          "what": "Appends 0x80, zeros and the length field"
         },
         {
-          "fn": "message_schedule",
-          "what": "Expands 16 words into W₀…W₆₃"
-        },
-        {
-          "fn": "compress",
-          "what": "64 rounds on registers a…h, then the feed-forward"
+          "fn": "sha1",
+          "what": "80 rounds, 32-bit words, 512-bit blocks"
         },
         {
           "fn": "sha256",
-          "what": "Processes every 64-byte block and outputs the hex digest"
+          "what": "64 rounds, 32-bit words (also SHA-224, truncated)"
+        },
+        {
+          "fn": "sha2_64",
+          "what": "SHA-384 / SHA-512: 80 rounds, 64-bit words, 1024-bit blocks"
+        },
+        {
+          "fn": "digest",
+          "what": "Hex digest of the chosen algorithm"
         }
       ]
     },
@@ -622,28 +627,33 @@
       "deps": [],
       "install": "g++ with C++17 (standard library only)",
       "run": "g++ -std=c++17 -O2 sha256.cpp -o sha256 && ./sha256",
-      "usage": "./sha256 \"text\"",
+      "usage": "./sha256 [sha1|sha224|sha256|sha384|sha512] \"text\"",
       "sampleInput": {
         "action": "hash",
+        "variant": "sha256",
         "text": "abc"
       },
       "expectedOutput": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
       "notes": [
         {
-          "fn": "pad",
-          "what": "Appends 0x80, zeros and the 64-bit length"
+          "fn": "pad_block",
+          "what": "Appends 0x80, zeros and the length field"
         },
         {
-          "fn": "messageSchedule",
-          "what": "W₀…W₆₃"
+          "fn": "sha1",
+          "what": "80 rounds, 32-bit words"
         },
         {
-          "fn": "compress",
-          "what": "64 rounds on a…h plus feed-forward"
+          "fn": "sha2_32",
+          "what": "SHA-224 / SHA-256"
         },
         {
-          "fn": "sha256",
-          "what": "Hex digest"
+          "fn": "sha2_64",
+          "what": "SHA-384 / SHA-512"
+        },
+        {
+          "fn": "digest",
+          "what": "Hex digest of the chosen algorithm"
         }
       ]
     },
@@ -654,6 +664,7 @@
       "run": "python3 sha256_lib.py",
       "sampleInput": {
         "action": "hash",
+        "variant": "sha256",
         "text": "abc"
       },
       "expectedOutput": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
@@ -673,24 +684,29 @@
       "deps": [],
       "install": "none (Python 3 standard library only)",
       "run": "python3 base64_demo.py",
-      "usage": "python3 base64_demo.py encode|decode \"text\"",
+      "usage": "python3 base64_demo.py encode|decode [base16|base32|base58|base64|base64url|base85] \"text\"",
       "sampleInput": {
         "action": "encode",
+        "variant": "base64",
         "text": "Man"
       },
       "expectedOutput": "TWFu",
       "notes": [
         {
           "fn": "encode",
-          "what": "3 bytes → four 6-bit groups → four characters, = for missing bytes"
-        },
-        {
-          "fn": "normalize",
-          "what": "Accepts base64url and missing padding, validates the input"
+          "what": "Bytes → the chosen alphabet (Base16, 32, 58, 64, 64url or Ascii85)"
         },
         {
           "fn": "decode",
-          "what": "Characters → sextets → bytes, rejects non-canonical padding bits"
+          "what": "Alphabet → bytes, with per-variant validation"
+        },
+        {
+          "fn": "b58_encode",
+          "what": "Bitcoin Base58: big-endian integer, divide by 58"
+        },
+        {
+          "fn": "a85_encode",
+          "what": "Ascii85: 4 bytes → 5 characters; z for four zeros"
         },
         {
           "fn": "decode_to_display",
@@ -703,24 +719,29 @@
       "deps": [],
       "install": "g++ with C++17 (standard library only)",
       "run": "g++ -std=c++17 -O2 base64.cpp -o base64 && ./base64",
-      "usage": "./base64 encode|decode \"text\"",
+      "usage": "./base64 encode|decode [base16|base32|base58|base64|base64url|base85] \"text\"",
       "sampleInput": {
         "action": "encode",
+        "variant": "base64",
         "text": "Man"
       },
       "expectedOutput": "TWFu",
       "notes": [
         {
           "fn": "encode",
-          "what": "3 bytes → 4 characters"
-        },
-        {
-          "fn": "normalize",
-          "what": "base64url / padding handling and validation"
+          "what": "Bytes → the chosen alphabet"
         },
         {
           "fn": "decode",
-          "what": "Characters → sextets → bytes"
+          "what": "Alphabet → bytes, with per-variant validation"
+        },
+        {
+          "fn": "b58encode",
+          "what": "Bitcoin Base58"
+        },
+        {
+          "fn": "a85encode",
+          "what": "Ascii85"
         },
         {
           "fn": "validUtf8",

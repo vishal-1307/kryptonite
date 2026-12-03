@@ -383,7 +383,7 @@ kbd { display: inline-block; font-size: var(--fs-xs); font-weight: 500; line-hei
 
 /* Tablet */
 @container page (min-width: 680px) {
-  .ws-inputs { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: 'mode result' 'presets result' 'form result' 'err result' 'actions result'; align-content: start; column-gap: var(--s5); }
+  .ws-inputs { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: 'variant result' 'mode result' 'presets result' 'form result' 'err result' 'actions result'; align-content: start; column-gap: var(--s5); }
   .ws-inputs > .mode-switch { grid-area: mode; } .ws-inputs > .examples { grid-area: presets; } .ws-inputs > .form { grid-area: form; }
   .ws-inputs > .form-error { grid-area: err; } .ws-inputs > .actions { grid-area: actions; }
   .step-bar .step-title { text-align: left; }
@@ -909,4 +909,27 @@ figcaption { margin-top: var(--s2); font-size: var(--fs-xs); color: var(--muted)
   .ws-inputs > .examples { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--s3)); padding-inline: var(--s3); }
   .ws-inputs > .examples::-webkit-scrollbar { display: none; }
   .ws-inputs > .examples .chip { flex: none; white-space: nowrap; }
+}
+
+.ws-inputs > .form-before { margin-bottom: var(--s3); }
+@container page (min-width: 680px) {
+  .ws-inputs > .form-before { grid-area: variant; margin-bottom: 0; }
+}
+.form-before { display: flex; flex-direction: column; gap: var(--s2); }
+.form-before .field { min-width: 0; }
+.form-before select { font-weight: 600; }
+.field-note { font-size: var(--fs-xs); color: var(--muted); min-height: 0; }
+.field-note:empty { display: none; }
+.prime-wrap { display: flex; align-items: stretch; gap: 0; min-width: 0; }
+.prime-wrap input { flex: 1 1 auto; min-width: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.prime-wrap input.prime-snap { -moz-appearance: textfield; }
+.prime-wrap input.prime-snap::-webkit-outer-spin-button,
+.prime-wrap input.prime-snap::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.prime-stepper { display: flex; flex-direction: column; border: 1px solid var(--input-border); border-left: 0; border-radius: 0 var(--r) var(--r) 0; overflow: hidden; background: var(--bg); }
+.prime-btn { width: 28px; height: 22px; min-width: 28px; min-height: 22px; padding: 0; border: 0; border-bottom: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; font-size: 9px; line-height: 1; }
+.prime-btn:last-child { border-bottom: 0; }
+.prime-btn:hover { color: var(--text); background: var(--bg); }
+@media (pointer: coarse), (max-width: 900px) {
+  .prime-btn { width: 44px; height: 22px; min-width: 44px; min-height: 22px; }
+  .prime-wrap { min-height: 44px; }
 }

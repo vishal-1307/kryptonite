@@ -70,7 +70,7 @@ export default {
   category: 'Key Exchange',
   description: 'Two people agree on a shared secret over a public channel without ever sending the secret. This page uses small groups so each step is visible; deployed systems use much larger groups or elliptic curves (X25519) and authenticate the exchange.',
   inputs: [
-    { id: 'p', label: 'Prime modulus p', type: 'number', default: 23, min: 3 },
+    { id: 'p', label: 'Prime modulus p', type: 'number', default: 23, min: 3, max: 1_000_000_000, snap: 'prime', help: 'Must be prime; arrows jump to the next or previous prime' },
     { id: 'g', label: 'Generator g', type: 'number', default: 5, min: 2 },
     { id: 'a', label: "Alice's secret a", type: 'number', default: 4, min: 2, help: '2 … p − 2' },
     { id: 'b', label: "Bob's secret b", type: 'number', default: 3, min: 2, help: '2 … p − 2' },

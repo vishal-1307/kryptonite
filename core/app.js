@@ -151,8 +151,8 @@ function renderMethod(method, initial) {
   const formErr = h('div', { class: 'form-error', role: 'alert', id: `form-err-${method.id}` });
   // Methods with more than two inputs show the main text field (or nothing) and fold the rest into
   // "Customize inputs", so a complete sample and its result fit on the first screen of a phone.
-  const collapse = method.inputs.length > 2 ? method.inputs.filter((i) => i.id !== method.ioField).map((i) => i.id) : [];
-  const form = buildForm(method, { onInput: () => { setEdited(true); scheduleRun(); }, collapse });
+  const collapse = method.inputs.length > 2 ? method.inputs.filter((i) => i.id !== method.ioField && i.place !== 'before-actions' && i.snap !== 'prime').map((i) => i.id) : [];
+  const form = buildForm(method, { onInput: () => { setEdited(true); scheduleRun(); }, onCommit: () => { setEdited(true); run(); }, collapse });
   const actionBar = h('div', { class: 'segmented mode-switch', role: 'radiogroup', 'aria-label': 'What to do', hidden: actions.length < 2 }, actions.map((a) => h('button', {
     type: 'button', role: 'radio', 'data-action': a.id, onclick: () => setAction(a.id, true),
   }, a.label)));
@@ -221,7 +221,7 @@ function renderMethod(method, initial) {
 
   const workspace = h('div', { class: 'ws', id: 'panel-visualizer', role: 'tabpanel', 'aria-labelledby': 'tab-visualizer' },
     h('section', { class: 'ws-inputs', 'aria-label': 'Input' },
-      actionBar, presets, form.el, formErr,
+      form.elBefore, actionBar, presets, form.el, formErr,
       h('div', { class: 'result' },
         h('div', { class: 'out-head' }, h('div', { class: 'out-title' }, outLabel, liveNote), h('div', { class: 'out-tools' }, copyBtn)),
         outValue, copyStatus,
@@ -400,7 +400,13 @@ function renderMethod(method, initial) {
     if (!scope.alive) return;
     const values = form.read();
     const { fieldErrors, formError } = validate(method, action.id, values);
-    form.showErrors(fieldErrors);
+    const shown = { ...fieldErrors };
+    for (const [k, msg] of Object.entries(shown)) {
+      const f = form.fields?.[k] || null;
+      // Prime fields: keep live output, but do not paint the red error until the field blurs (when it snaps).
+      if (f && f.input.snap === 'prime' && document.activeElement === f.control && /not prime/i.test(msg)) delete shown[k];
+    }
+    form.showErrors(shown);
     // Each problem is shown once: field errors under their field, anything else once above the Run button.
     // The output and visualization panels only say that they are waiting for valid input.
     const fieldMsgs = Object.values(fieldErrors).filter(Boolean);

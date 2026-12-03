@@ -43,7 +43,7 @@ test('Try it: no Run button; live label; "Show steps" under the result; Reset re
 
 test('Customize inputs: methods with more than two inputs fold the secondary ones; errors open the fold', () => {
   const app = read('core/app.js');
-  assert.match(app, /method\.inputs\.length > 2 \? method\.inputs\.filter\(\(i\) => i\.id !== method\.ioField\)/);
+  assert.match(app, /method\.inputs\.length > 2 \? method\.inputs\.filter\(\(i\) => i\.id !== method\.ioField && i\.place !== 'before-actions' && i.snap !== 'prime'\)/);
   const form = read('core/form.js');
   assert.match(form, /'Customize inputs'/);
   assert.match(form, /cust\.open = true/);

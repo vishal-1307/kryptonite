@@ -98,11 +98,18 @@ const suites = [
     { args: ['abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq'], js: ['sha256', 'hash', { text: 'abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq' }], expect: '248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1' },
     { args: ['नमस्ते 🔐'], js: ['sha256', 'hash', { text: 'नमस्ते 🔐' }] },
     { args: ['a'.repeat(200)], js: ['sha256', 'hash', { text: 'a'.repeat(200) }] },
+    { args: ['sha1', 'abc'], js: ['sha256', 'hash', { variant: 'sha1', text: 'abc' }], note: 'FIPS 180-4 SHA-1' },
+    { args: ['sha224', 'abc'], js: ['sha256', 'hash', { variant: 'sha224', text: 'abc' }] },
+    { args: ['sha384', 'abc'], js: ['sha256', 'hash', { variant: 'sha384', text: 'abc' }] },
+    { args: ['sha512', 'abc'], js: ['sha256', 'hash', { variant: 'sha512', text: 'abc' }] },
+    { args: ['sha1', ''], js: ['sha256', 'hash', { variant: 'sha1', text: '' }] },
+    { args: ['sha512', 'abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq'], js: ['sha256', 'hash', { variant: 'sha512', text: 'abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq' }], note: '448-bit' },
   ] },
   { dir: 'sha256', prog: 'sha256_lib', pythonOnly: true, label: 'sha256 (hashlib route)', cases: [
     { args: [], js: ['sha256', 'hash', { text: 'abc' }] },
     { args: [''], js: ['sha256', 'hash', { text: '' }] },
     { args: ['नमस्ते 🔐'], js: ['sha256', 'hash', { text: 'नमस्ते 🔐' }] },
+    { args: ['sha512', 'abc'], js: ['sha256', 'hash', { variant: 'sha512', text: 'abc' }] },
   ] },
   { dir: 'base64', py: 'base64_demo', cases: [
     { args: [], js: ['base64', 'encode', { text: 'Man' }] },
@@ -111,7 +118,16 @@ const suites = [
     { args: ['decode', 'TWFu'], js: ['base64', 'decode', { text: 'TWFu' }] },
     { args: ['decode', '77u/aGk='], js: ['base64', 'decode', { text: '77u/aGk=' }], note: 'BOM kept' },
     { args: ['decode', 'abc'], js: ['base64', 'decode', { text: 'abc' }], note: 'not UTF-8 → hex' },
-    { args: ['decode', '-_8'], js: ['base64', 'decode', { text: '-_8' }], note: 'base64url, no padding' },
+    { args: ['decode', 'base64url', '-_8'], js: ['base64', 'decode', { variant: 'base64url', text: '-_8' }], note: 'base64url, no padding' },
+    { args: ['encode', 'base16', 'foobar'], js: ['base64', 'encode', { variant: 'base16', text: 'foobar' }] },
+    { args: ['encode', 'base32', 'foobar'], js: ['base64', 'encode', { variant: 'base32', text: 'foobar' }] },
+    { args: ['encode', 'base58', 'Hello World!'], js: ['base64', 'encode', { variant: 'base58', text: 'Hello World!' }] },
+    { args: ['encode', 'base64url', 'Man'], js: ['base64', 'encode', { variant: 'base64url', text: 'Man' }] },
+    { args: ['encode', 'base85', 'Man '], js: ['base64', 'encode', { variant: 'base85', text: 'Man ' }] },
+    { args: ['decode', 'base32', 'MZXW6YTBOI======'], js: ['base64', 'decode', { variant: 'base32', text: 'MZXW6YTBOI======' }] },
+    { args: ['decode', 'base58', '2NEpo7TZRRrLZSi2U'], js: ['base64', 'decode', { variant: 'base58', text: '2NEpo7TZRRrLZSi2U' }] },
+    { args: ['decode', 'base85', '9jqo^'], js: ['base64', 'decode', { variant: 'base85', text: '9jqo^' }] },
+
   ] },
 ];
 
