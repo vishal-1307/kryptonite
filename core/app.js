@@ -162,7 +162,8 @@ function renderMethod(method, initial) {
     const i = actions.indexOf(action), n = (i + (e.key === 'ArrowRight' ? 1 : -1) + actions.length) % actions.length;
     setAction(actions[n].id, true); actionBar.querySelector(`[data-action="${actions[n].id}"]`).focus();
   });
-  const presets = method.examples ? h('div', { class: 'examples' }, h('span', { class: 'examples-label' }, 'Try:'), method.examples.map((ex) => h('button', { type: 'button', class: 'chip', onclick: () => { form.setValues(ex.values); setEdited(true); run(); } }, ex.label))) : null;
+  // Sample chips live only in the Examples tab; the Try it form stays clean.
+  const presets = null;
   // Every method recomputes as you type (debounced), so there is no Run button: the result is always current.
   // Reset brings back the whole starting example, including Encrypt/Decrypt.
   const resetBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-sm btn-reset', title: 'Back to the starting example', onclick: () => resetExample() }, 'Reset example');
