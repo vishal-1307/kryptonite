@@ -57,14 +57,28 @@ function getClangWorker() {
   return clangWorker;
 }
 
+const CLANG_BUNDLE_URL = 'https://cdn.jsdelivr.net/npm/@yowasp/clang@21.1.4-3/gen/bundle.js';
+
+/** When the browser is offline and the runner was never downloaded, say so plainly instead of failing obscurely. */
+async function offlineMessage(lang) {
+  if (typeof navigator === 'undefined' || navigator.onLine !== false) return null;
+  try {
+    const key = lang === 'cpp' ? CLANG_BUNDLE_URL : new URL('../vendor/pyodide/pyodide.asm.wasm', import.meta.url).href;
+    if (typeof caches !== 'undefined' && await caches.match(key)) return null; // downloaded earlier: the service worker serves it
+  } catch { /* fall through to the message */ }
+  return `You're offline, and the ${lang === 'cpp' ? 'C++' : 'Python'} runner hasn't been downloaded on this device yet. Connect to the internet and press Run once (it's a one-time download); after that, running code works offline.`;
+}
+
 /**
  * Run a Python or C++ program in a worker.
  * @param {'python'|'cpp'} lang
  * @param {{ code: string, args?: string[], stdin?: string, onOutput?: Function, onStatus?: Function, signal?: AbortSignal }} opts
  * @returns {Promise<{ ok: boolean, exitCode: number, error?: string }>}
  */
-export function runCode(lang, { code, args = [], stdin = '', onOutput = () => {}, onStatus = () => {}, signal } = {}) {
+export async function runCode(lang, { code, args = [], stdin = '', onOutput = () => {}, onStatus = () => {}, signal } = {}) {
   const isCpp = lang === 'cpp';
+  const offline = await offlineMessage(lang);
+  if (offline) return { ok: false, exitCode: 1, error: offline };
   const worker = isCpp ? getClangWorker() : getPyWorker();
   const timeoutMs = isCpp ? CPP_TIMEOUT_MS : PY_TIMEOUT_MS;
   const my = ++runId;
@@ -87,6 +101,7 @@ export function runCode(lang, { code, args = [], stdin = '', onOutput = () => {}
       settled = true;
       cleanup();
       if (!r.ok) kill();
+      if (!r.ok && navigator.onLine === false) r = { ...r, error: `You're offline, so the ${isCpp ? 'C++' : 'Python'} runner could not finish loading. Reconnect and press Run again.` };
       resolve(r);
     };
     const onAbort = () => done({ ok: false, exitCode: 130, error: 'Run cancelled.' });
