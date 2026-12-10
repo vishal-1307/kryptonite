@@ -124,13 +124,17 @@ export default {
     queueMicrotask(() => { const row = wrap.querySelector('tr.is-hl'); if (row && wrap.scrollHeight > wrap.clientHeight) wrap.scrollTop = row.offsetTop - wrap.clientHeight / 2; });
 
     if (isSchedule(d)) {
-      // Column pairs (t, Wₜ): 0–15 come from the block; 16–63 are derived.
-      const groups = [0, 1, 2, 3].map((g) => [...table.querySelectorAll('tbody tr')].flatMap((tr) => [tr.children[2 * g], tr.children[2 * g + 1]]));
-      groups.forEach((cells, g) => cells.forEach((td) => td.classList.add(g === 0 ? 'w-block' : 'w-derived')));
+      // Column pairs (t, Wₜ): words 0–15 come from the block; the rest are derived. The number of pairs follows the headers.
+      const pairs = d.headers.filter((x) => x === 'Wₜ').length;
+      const rows = [...table.querySelectorAll('tbody tr')];
+      const groups = Array.from({ length: pairs }, (_, g) => rows.flatMap((tr) => [tr.children[2 * g], tr.children[2 * g + 1]]).filter(Boolean));
+      groups.forEach((cells) => cells.forEach((td, k) => { if (k % 2 === 0) return; const t = Number(cells[k - 1].textContent); td.classList.add(t < 16 ? 'w-block' : 'w-derived'); cells[k - 1].classList.add(t < 16 ? 'w-block' : 'w-derived'); }));
       groups.forEach((cells, g) => stagger(cells.filter((_, k) => k % 2), [{ opacity: 0.25, transform: g ? 'translateX(-6px)' : 'translateY(-6px)' }, { opacity: 1, transform: 'none' }],
         { duration: 220, each: 18, maxTotal: 300, delay: 150 + g * 330 }));
+      const lastT = Math.max(...rows.flatMap((tr) => [...tr.children].filter((_, i) => i % 2 === 0).map((c) => Number(c.textContent))));
+      const blockBits = d.blockBits || (lastT >= 79 ? 1024 : 512);
       return h('div', { class: 'v-schedule' },
-        h('p', { class: 'sched-legend small' }, h('span', { class: 'lg lg-block' }, 'W₀–W₁₅: the 16 words of the 512-bit block'), h('span', { class: 'lg lg-derived' }, 'W₁₆–W₆₃: derived from earlier words')),
+        h('p', { class: 'sched-legend small' }, h('span', { class: 'lg lg-block' }, `W₀–W₁₅: the 16 words of the ${blockBits}-bit block`), h('span', { class: 'lg lg-derived' }, `W₁₆–W${lastT}: derived from earlier words`)),
         wrap);
     }
     if (step && step.meta && Array.isArray(step.meta.rounds) && step.meta.rounds.length && step.meta.rounds[0].before) {

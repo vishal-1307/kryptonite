@@ -17,6 +17,7 @@ import { iconFor } from './icons.js';
 import { teachContext, extraVisuals } from '../visuals/enhance.js';
 import { hillRows } from '../visuals/teach.js';
 import * as anim from '../visuals/anim.js';
+import './offline.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const byId = Object.fromEntries(methods.map((m) => [m.id, m]));
@@ -175,7 +176,7 @@ function renderMethod(method, initial) {
   setEdited(false);
 
   const outLabel = h('div', { class: 'out-label', id: `out-label-${method.id}` });
-  const outValue = h('output', { class: 'out-value mono', 'aria-labelledby': `out-label-${method.id}` });
+  const outValue = h('output', { class: 'out-value mono', 'aria-live': 'polite', 'aria-labelledby': `out-label-${method.id}` });
   const copyLabel = h('span', {}, 'Copy');
   const copyBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-sm btn-copy' }, copyLabel);
   const copyStatus = h('span', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
@@ -186,11 +187,11 @@ function renderMethod(method, initial) {
   const live = h('p', { class: 'sr-only', 'aria-live': 'polite', 'aria-atomic': 'true' });
   const stepTitle = h('h2', { class: 'step-title step-caption' });
   const stage = h('div', { class: 'stage', role: 'group', 'aria-label': 'Visualization of the current step' });
-  const btn = (icon, title, fn, cls = '', label = '') => h('button', { type: 'button', class: `ctrl ${cls}`, title, 'aria-label': title, onclick: fn,
+  const btn = (icon, title, fn, cls = '', label = '', name = title) => h('button', { type: 'button', class: `ctrl ${cls}`, title, 'aria-label': name, onclick: fn,
     html: ICONS[icon] + (label ? `<span class="ctrl-label">${label}</span>` : '') });
-  const playBtn = btn('play', 'Play / pause (Space)', () => player.toggle(), 'ctrl-play', 'Play');
-  const prevBtn = btn('prev', 'Previous step (←)', () => player.prev(), 'ctrl-step', 'Back');
-  const nextBtn = btn('next', 'Next step (→)', () => player.next(), 'ctrl-step ctrl-next', 'Next');
+  const playBtn = btn('play', 'Play / pause (Space)', () => player.toggle(), 'ctrl-play', 'Play', 'Play / pause');
+  const prevBtn = btn('prev', 'Previous step (←)', () => player.prev(), 'ctrl-step', 'Back', 'Back, previous step');
+  const nextBtn = btn('next', 'Next step (→)', () => player.next(), 'ctrl-step ctrl-next', 'Next', 'Next, next step');
   const firstBtn = btn('first', 'First step (Home)', () => player.first(), 'ctrl-edge');
   const lastBtn = btn('last', 'Last step (End)', () => player.last(), 'ctrl-edge');
   const scrub = h('input', { type: 'range', min: 0, max: 0, value: 0, step: 1, class: 'scrub', 'aria-label': 'Timeline: step', oninput: (e) => player.go(Number(e.target.value)) });
@@ -380,6 +381,7 @@ function renderMethod(method, initial) {
     outValue.classList.toggle('is-error', isError && !calm);
     outValue.classList.toggle('is-waiting', calm);
     outValue.classList.toggle('is-placeholder', !isError && raw === '');
+    outValue.classList.toggle('is-long', !isError && !calm && text.length > 64); // long digests (SHA-384/512) use a smaller size so they show in full
     const can = copyableOutput(output) !== null;
     copyBtn.setAttribute('aria-disabled', String(!can));
     copyBtn.title = can ? 'Copy the result' : 'Nothing to copy';

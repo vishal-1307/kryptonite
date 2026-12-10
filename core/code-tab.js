@@ -104,7 +104,7 @@ export function renderCodeTab(method, { scope, prefs }) {
         if (src == null) { fail(); return; }
         if (buffers[lang.id] == null) buffers[lang.id] = { code: src };
         const buf = buffers[lang.id];
-        const [copyBtn, copyStatus] = copyButton(scope, () => editor.value, 'Copy code', `Copy ${e.file.split('/').pop()}`);
+        const [copyBtn, copyStatus] = copyButton(scope, () => editor.value, 'Copy code', `Copy code from ${e.file.split('/').pop()}`);
         const editor = h('textarea', {
           class: 'code-editor mono', spellcheck: 'false', wrap: 'off', 'aria-label': `${lang.label} source code`,
           oninput: () => { buf.code = editor.value; },

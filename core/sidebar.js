@@ -27,8 +27,9 @@ export function createSidebar({ groups, total, prefs }) {
 
   const item = (href, icon, label, { count, cls = '', tipText } = {}) => h('a', {
     class: `sb-item ${cls}`, href, 'data-tip': tipText || label,
-    'aria-label': count != null ? `${label}, ${count} method${count === 1 ? '' : 's'}` : label,
-  }, h('span', { class: 'sb-icon', html: icon }), h('span', { class: 'sb-label' }, label), count != null ? h('span', { class: 'sb-count', 'aria-hidden': 'true' }, String(count)) : null);
+  }, h('span', { class: 'sb-icon', html: icon }), h('span', { class: 'sb-label' }, label),
+    count != null ? h('span', { class: 'sb-count', 'aria-hidden': 'true' }, String(count)) : null,
+    count != null ? h('span', { class: 'sr-only' }, `, ${count} method${count === 1 ? '' : 's'}`) : null);
 
   nav.replaceChildren(
     item('#/', ICON.all, 'All Methods', { count: total, cls: 'sb-all', tipText: `All Methods (${total})` }),
